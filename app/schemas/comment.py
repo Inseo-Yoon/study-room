@@ -1,18 +1,14 @@
-"""
-Comment 스키마 — 댓글 요청/응답 형태
-"""
-
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class CommentCreate(BaseModel):
-    """댓글 작성 요청 (본문만)"""
     content: str
 
 
 class CommentResponse(BaseModel):
-    """댓글 응답"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     post_id: int
     user_id: int

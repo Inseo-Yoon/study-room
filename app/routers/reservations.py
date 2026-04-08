@@ -29,7 +29,7 @@ def get_room_reservations(
     return reservation_service.get_reservations_by_room(db, room_id)
 
 
-@router.get("/my", response_model=list[ReservationResponse])
+@router.get("/me", response_model=list[ReservationResponse])
 def get_my_reservations(
     user_id: int,  # 쿼리 파라미터로 유저 id 전달 (Session 2에서 JWT 인증으로 변경 예정)
     db: Session = Depends(get_db),

@@ -1,9 +1,3 @@
-"""
-Comment 모델 — comments 테이블
-
-FK가 2개: 어떤 게시글(post_id)에 누가(user_id) 쓴 댓글인지
-"""
-
 from sqlalchemy import Column, Integer, Text, DateTime, ForeignKey
 from sqlalchemy.sql import func
 from app.database import Base
