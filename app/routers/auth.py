@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dependencies import admin_required, get_current_user
 from app.schemas.auth import (
     LoginRequest,
     LoginResponse,
@@ -61,3 +62,37 @@ def login(request: LoginRequest, db: Session = Depends(get_db)):
         return auth_service.login(db, request)
     except ValueError as e:
         raise HTTPException(status_code=401, detail=str(e))
+
+
+@router.get("/me")
+def me(current_user=Depends(get_current_user)):
+    """
+    내 정보 조회 (로그인 필요)
+
+    GET /auth/me
+    요청 헤더: Authorization: Bearer <token>
+    응답: {"id": 1, "email": "...", "nickname": "...", "role": "user"}
+    """
+    return {
+        "id": current_user.id,
+        "email": current_user.email,
+        "username": current_user.username,
+        "nickname": current_user.nickname,
+        "role": current_user.role,
+    }
+
+
+@router.get("/admin/users")
+def admin_get_users(current_user=Depends(admin_required), db: Session = Depends(get_db)):
+    """
+    전체 유저 목록 조회 (admin 전용)
+
+    GET /auth/admin/users
+    요청 헤더: Authorization: Bearer <token>  (role이 admin이어야 함)
+    """
+    from app.models.user import User
+    users = db.query(User).all()
+    return [
+        {"id": u.id, "email": u.email, "nickname": u.nickname, "role": u.role}
+        for u in users
+    ]
